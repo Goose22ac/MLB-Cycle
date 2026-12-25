@@ -61,6 +61,30 @@ MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-16T08:00:00Z PGLITE_DIR=.pglite npm ru
 
 `SIM_NOW` is ignored in production.
 
+## Spring training mode
+
+Set `SLATE_MODE=spring` to play on spring training games (MLB game types S and E)
+instead of the regular season, for example for a private test in March. Leave it
+unset, or set anything else, for the regular season. How spring is handled:
+
+- Pickable hitters are the 40-man roster, plus non-roster invitees when MLB lists
+  them, plus the players the team's box score for that day lists (its whole camp,
+  usually filled in close to first pitch). The regular-season active roster would
+  leave out the minor leaguers who take most spring at-bats.
+- Split squads (one team in two games at once): each hitter is listed once and
+  locks at the team's earlier game, since nobody knows ahead of time which squad a
+  player joins. He scores from whichever game he plays, and teammates in both games
+  count as teammates.
+- Games against national or college teams stay on the schedule (their MLB
+  opponent's hitters lock at that game), but those teams' players can't be picked.
+- Ties and games stopped early count as final.
+
+Replay a real spring day offline (Sun Mar 1, 2026; five teams have batting data, see `scripts/make-spring-fixtures.mjs`):
+
+```bash
+SLATE_MODE=spring MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-03-01T15:00:00Z PGLITE_DIR=.pglite npm run dev
+```
+
 ## Launch checklist (not done yet)
 
 1. Create the GitHub repo and push this folder.

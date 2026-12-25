@@ -1,7 +1,7 @@
-import { HIT_SLOTS, SLATE_TTL_MINUTES, SLOTS, type Slot } from "./config";
+import { HIT_SLOTS, SLATE_TTL_MINUTES, SLOTS, slateMode, type Slot } from "./config";
 import { gameDay, now } from "./clock";
 import { q } from "./db";
-import { getActiveRoster, getBoxscoreLines, getSchedule } from "./mlb";
+import { getActiveRoster, getBoxscoreLines, getSchedule, getSpringRoster } from "./mlb";
 import { buildDayStats, isFullCard, scoreCard, type PickInput } from "./scoring";
 import type { BatLine, CardScore, Game, Hitter, Slate } from "./types";
 
@@ -10,12 +10,23 @@ import type { BatLine, CardScore, Game, Hitter, Slate } from "./types";
 export async function buildSlate(date: string): Promise<Slate> {
   const games = await getSchedule(date);
   const playable = games.filter((g) => g.state !== "postponed");
+  // A team's hitters lock at its first game of the day. In spring a team often
+  // plays two games at once (split squads) and nobody knows ahead of time which
+  // squad a player is in, so the earlier game is the safe lock.
   const firstGameOfTeam = new Map<number, Game>();
+  const gamesOfTeam = new Map<number, number[]>();
   for (const g of playable) {
-    for (const t of [g.away, g.home]) if (!firstGameOfTeam.has(t.id)) firstGameOfTeam.set(t.id, g);
+    for (const t of [g.away, g.home]) {
+      if (t.nonMlb) continue; // national or college team in an exhibition: nobody to pick
+      if (!firstGameOfTeam.has(t.id)) firstGameOfTeam.set(t.id, g);
+      gamesOfTeam.set(t.id, [...(gamesOfTeam.get(t.id) ?? []), g.gamePk]);
+    }
   }
   const teams = [...firstGameOfTeam.entries()];
-  const rosters = await Promise.all(teams.map(([id]) => getActiveRoster(id, date).catch(() => [])));
+  const spring = slateMode() === "spring";
+  const rosters = await Promise.all(
+    teams.map(([id]) => (spring ? getSpringRoster(id, date, gamesOfTeam.get(id) ?? []) : getActiveRoster(id, date)).catch(() => [])),
+  );
   const hitters: Hitter[] = [];
   const seen = new Set<number>();
   teams.forEach(([teamId, g], i) => {

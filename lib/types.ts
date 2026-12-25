@@ -7,8 +7,16 @@ export interface Game {
   start: string; // ISO UTC
   state: GameState;
   detailed: string;
-  away: { id: number; abbr: string };
-  home: { id: number; abbr: string };
+  away: TeamRef;
+  home: TeamRef;
+  gameType?: string; // MLB game type: R regular season, S spring training, E exhibition, ...
+  tie?: boolean; // spring and exhibition games can end tied
+}
+
+export interface TeamRef {
+  id: number;
+  abbr: string;
+  nonMlb?: boolean; // e.g. a national team or college in a spring exhibition: no MLB roster to pick from
 }
 
 export interface Hitter {

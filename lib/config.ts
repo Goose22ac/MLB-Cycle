@@ -40,3 +40,18 @@ export const GAME_TZ = "America/New_York";
 
 // How long a loaded slate is trusted before rosters and game times are re-read.
 export const SLATE_TTL_MINUTES = 60;
+
+// Which MLB games make up the daily slate. Set SLATE_MODE=spring to load spring
+// training games (MLB game type S) and spring exhibitions (E, e.g. against
+// national teams) for pre-season testing. Anything else, or unset, means the
+// regular season and postseason, which is the default.
+export type SlateMode = "regular" | "spring";
+
+export const GAME_TYPES: Record<SlateMode, readonly string[]> = {
+  regular: ["R", "F", "D", "L", "W"],
+  spring: ["S", "E"],
+};
+
+export function slateMode(): SlateMode {
+  return process.env.SLATE_MODE?.trim().toLowerCase() === "spring" ? "spring" : "regular";
+}
