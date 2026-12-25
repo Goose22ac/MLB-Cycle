@@ -21,14 +21,14 @@ jobs:
           npx --yes wait-on -t 60000 http://localhost:3100/rules
           node layout/seed.mjs fixtures/2026-08-15
           node layout/shots.mjs pre layout/out/$LABEL
-          kill $(cat pid); sleep 3
+          pkill -f next || true; sleep 3
       - name: After the games
         run: |
           LABEL=$(cat layout/label.txt)
           MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-16T08:00:00Z PGLITE_DIR=.pglite npx next start -p 3100 & echo $! > pid
           npx --yes wait-on -t 60000 http://localhost:3100/rules
           node layout/shots.mjs post layout/out/$LABEL
-          kill $(cat pid)
+          pkill -f next || true
       - name: Save pictures to this branch
         run: |
           git config user.name "layout-shots"
