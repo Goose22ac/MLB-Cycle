@@ -1,0 +1,38 @@
+name: layout-shots
+on:
+  push:
+    branches: [layout-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Before first pitch
+        run: |
+          LABEL=$(cat layout/label.txt)
+          MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-15T14:00:00Z PGLITE_DIR=.pglite npx next start -p 3100 & echo $! > pid
+          npx --yes wait-on -t 60000 http://localhost:3100/rules
+          node layout/seed.mjs fixtures/2026-08-15
+          node layout/shots.mjs pre layout/out/$LABEL
+          kill $(cat pid); sleep 3
+      - name: After the games
+        run: |
+          LABEL=$(cat layout/label.txt)
+          MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-16T08:00:00Z PGLITE_DIR=.pglite npx next start -p 3100 & echo $! > pid
+          npx --yes wait-on -t 60000 http://localhost:3100/rules
+          node layout/shots.mjs post layout/out/$LABEL
+          kill $(cat pid)
+      - name: Save pictures to this branch
+        run: |
+          git config user.name "layout-shots"
+          git config user.email "layout-shots@users.noreply.github.com"
+          git add layout/out
+          git commit -m "Layout pictures: $(cat layout/label.txt)"
+          git push
