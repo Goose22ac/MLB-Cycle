@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/rules">Rules</Link>
             {user ? (
               <>
-                <span className="who">{user.display}</span>
+                <span className="who" title={user.display}>{user.display}</span>
                 <LogoutButton />
               </>
             ) : (

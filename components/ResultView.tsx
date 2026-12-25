@@ -68,7 +68,7 @@ export function WhoDidIt({ lines, teamAbbr }: { lines: BatLine[]; teamAbbr: Map<
   return (
     <div className="rv">
       <div><span className="lab">3B</span>{list("t", 10)}</div>
-      <div><span className="lab">HR</span>{list("hr", 30)}</div>
+      <div><span className="lab">HR</span>{list("hr", 12)}</div>
       <div><span className="lab">2B</span>{list("d", 12)}</div>
       <div><span className="lab">BB</span>{list("bb", 12)}</div>
     </div>

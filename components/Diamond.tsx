@@ -20,7 +20,8 @@ export default function Diamond({ names, scores }: { names: Partial<Record<Slot,
         let fill = nm ? "#e0643a" : "#e9ecef";
         let op = nm ? 1 : 0.25;
         if (scores) { fill = scores[k] == null ? "#3a3f47" : colorFor(scores[k]!); op = 1; }
-        const ly = k === "2B" ? y + 38 : k === "HR" ? y - 26 : y + 34;
+        // HR sits at the bottom edge, so its label goes above the plate with room for the name
+        const ly = k === "2B" ? y + 38 : k === "HR" ? y - 44 : y + 34;
         return (
           <g key={k}>
             {k === "HR" ? (
