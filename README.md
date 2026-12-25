@@ -1,2 +1,65 @@
-# MLB-Cycle
-Daily MLB hitting game
+# MLB Cycle
+
+A daily baseball game. Pick a hitter for the single, double, triple and home run
+(plus an optional walk, the "Eye" pick), then score points from that day's real
+box scores. Daily and all-time leaderboards.
+
+Built with Next.js (App Router) for Vercel. Game data comes from the free public
+MLB Stats API. No paid services are needed.
+
+## How it works
+
+| Piece | Where |
+| --- | --- |
+| Rules and point values (one place to tune them) | `lib/config.ts` |
+| Scoring | `lib/scoring.ts` |
+| Today's games and pickable hitters (schedule + active rosters, pitchers left out) | `lib/mlb.ts`, `getSlate` in `lib/game.ts` |
+| Saving picks, locks, nightly scoring, streaks, leaderboards | `lib/game.ts` |
+| Accounts (username + password, scrypt hashes, session cookie) | `lib/auth.ts` |
+| Database (Postgres in production, built-in local Postgres for development) | `lib/db.ts` |
+| Pages | `app/` (today's card, `/day/[date]` results, `/leaderboard`, `/login`, `/rules`) |
+| Daily job (scores finished days, loads today's games) | `app/api/cron/route.ts`, `vercel.json` |
+
+Game rules as built:
+
+- Each pick locks when that player's game starts. Until then it can be changed.
+- Picks saved before the day's first pitch earn +10 each.
+- Perfect Cycle (all four hit slots exact) +200.
+- Streak: a full card (all four hit slots) on consecutive game days multiplies the
+  day's score, +0.1x per day up to 1.5x. Days with no MLB games don't break it.
+- Scores post once every game that day is final. Postponed games score 0.
+  Doubleheaders count both games.
+- Scoring runs when anyone visits after the last out, and once a day from the cron
+  job as a backstop.
+
+## Run it locally
+
+```bash
+npm install
+npm test                 # scoring rules + a full simulated game day
+npm run dev              # live MLB data, local database in memory
+```
+
+Replay a real day offline (Sat Aug 15, 2026):
+
+```bash
+MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-15T14:00:00Z PGLITE_DIR=.pglite npm run dev
+# later, pretend the games are over:
+MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-16T08:00:00Z PGLITE_DIR=.pglite npm run dev
+```
+
+`SIM_NOW` is ignored in production.
+
+## Launch checklist (not done yet)
+
+1. Create the GitHub repo and push this folder.
+2. Import the repo as a new Vercel project (Hobby plan is free for a non-commercial game).
+3. Add a Postgres database from the Vercel Marketplace (Neon's free plan is enough to
+   start). It sets `DATABASE_URL`.
+4. Add `CRON_SECRET` (any long random string) in the project's environment variables.
+5. Deploy, create an account, and check today's card loads.
+6. Optional: connect a custom domain.
+
+Known gaps to consider before a wide launch: no password reset (there's no email
+service), no rate limiting on sign-in attempts, and ads or affiliate links would need
+Vercel's paid plan or another host.
