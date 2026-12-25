@@ -36,6 +36,7 @@ export default async function Home() {
         <div className="panel">
           <h2>No games today</h2>
           <p className="sub">A new card opens on the next day with MLB games. {last ? <>See the last results on <Link href={`/day/${last}`}>{formatDay(last)}</Link>.</> : null}</p>
+          <p className="sub">Want to play now? <Link href="/practice">Practice on a real day from the 2026 season</Link>. Practice scores don't count toward the leaderboards.</p>
           <RulesText />
         </div>
       </div>

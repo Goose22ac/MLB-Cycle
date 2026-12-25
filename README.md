@@ -18,6 +18,7 @@ MLB Stats API. No paid services are needed.
 | Accounts (username + password, scrypt hashes, session cookie) | `lib/auth.ts` |
 | Database (Postgres in production, built-in local Postgres for development) | `lib/db.ts` |
 | Pages | `app/` (today's card, `/day/[date]` results, `/leaderboard`, `/login`, `/rules`) |
+| Practice mode (replay any 2026 regular-season day; never saved, never on leaderboards or streaks) | `lib/practice.ts`, `lib/practiceDays.ts`, `app/practice/`, `app/api/practice/` |
 | Daily job (scores finished days, loads today's games) | `app/api/cron/route.ts`, `vercel.json` |
 
 Game rules as built:
@@ -32,6 +33,16 @@ Game rules as built:
 - Scoring runs when anyone visits after the last out, and once a day from the cron
   job as a backstop.
 
+Practice mode:
+
+- `/practice` lists all 184 game days of the 2026 regular season (Mar 25 to Sep 27). Pick one or
+  take a random day; results stay hidden until you reveal them.
+- A day's games, rosters and box scores are read from the MLB Stats API the first time anyone
+  opens it, then kept in the `practice_days` table. They never go into the daily game's tables.
+- Practice cards are scored on request and not saved, so they can't reach picks, results, the
+  daily or all-time leaderboards, or streaks. No account needed. Same points as the daily game,
+  but no early-pick bonus and no streak multiplier. Best scores per day are kept in the browser.
+
 ## Run it locally
 
 ```bash
@@ -40,7 +51,7 @@ npm test                 # scoring rules + a full simulated game day
 npm run dev              # live MLB data, local database in memory
 ```
 
-Replay a real day offline (Sat Aug 15, 2026):
+Replay a real day offline (Sat Aug 15, 2026). With fixtures, practice mode offers only days that have saved data (here Aug 15):
 
 ```bash
 MLB_FIXTURES_DIR=fixtures SIM_NOW=2026-08-15T14:00:00Z PGLITE_DIR=.pglite npm run dev

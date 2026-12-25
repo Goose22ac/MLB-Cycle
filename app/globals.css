@@ -94,3 +94,14 @@ table.board tr.me td{background:#1b1f25}
 .stack{display:grid;gap:18px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.base{transition:fill .25s}}
+
+/* Practice mode */
+.practice-go{display:inline-flex;align-items:center;text-decoration:none;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase}
+.practice-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.practice-actions .btn{display:inline-flex;align-items:center;text-decoration:none;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase}
+.pdays{display:grid;gap:14px;margin-top:12px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pchips a{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:2px 4px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;line-height:1}
+.pchips a:hover,.pchips a:focus-visible{border-color:var(--mute)}
+.pchips a.done{border-color:#2c5a43;background:#14241c}
+.pchips a small{font-size:11px;color:var(--good);margin-top:2px}

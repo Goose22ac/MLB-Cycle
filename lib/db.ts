@@ -56,6 +56,12 @@ create table if not exists results (
   primary key (user_id, date)
 );
 create index if not exists results_date_total on results (date, total desc);
+create table if not exists practice_days (
+  date text primary key,
+  slate jsonb not null,
+  lines jsonb not null,
+  loaded_at timestamptz not null
+);
 `;
 
 const g = globalThis as unknown as { __mlbDb?: Promise<Driver> };
